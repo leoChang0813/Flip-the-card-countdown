@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>Flip Countdown</title>
+
+<style>
+
+body{
+background:#000;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+font-family:Arial;
+color:white;
+}
+
+.container{
+text-align:center;
+}
+
+.clock{
+display:flex;
+align-items:center;
+gap:10px;
+margin-bottom:30px;
+}
+
+.digit{
+width:70px;
+height:110px;
+background:#1e1e1e;
+border-radius:8px;
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:60px;
+font-weight:bold;
+position:relative;
+overflow:hidden;
+}
+
+.digit::after{
+content:"";
+position:absolute;
+top:50%;
+left:0;
+width:100%;
+height:2px;
+background:#000;
+}
+
+.flip{
+animation:flip 0.6s;
+}
+
+@keyframes flip{
+0%{transform:rotateX(0)}
+50%{transform:rotateX(90deg)}
+100%{transform:rotateX(0)}
+}
+
+.colon{
+font-size:60px;
+margin:0 5px;
+}
+
+.red{
+color:#ff3b3b;
+}
+
+input{
+padding:10px;
+font-size:16px;
+width:150px;
+text-align:center;
+}
+
+button{
+padding:10px 20px;
+font-size:16px;
+margin-left:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="clock">
+
+<div class="digit" id="d0">0</div>
+<div class="digit" id="d1">0</div>
+
+<div class="colon">:</div>
+
+<div class="digit" id="d2">0</div>
+<div class="digit" id="d3">0</div>
+
+<div class="colon">:</div>
+
+<div class="digit" id="d4">0</div>
+<div class="digit" id="d5">0</div>
+
+</div>
+
+<input id="timeInput" placeholder="时:分:秒">
+<button onclick="start()">开始</button>
+<button onclick="reset()">重置</button>
+
+</div>
+
+<script>
+
+let total = 0
+let timer = null
+let endTime = 0
+
+function updateDisplay(t){
+
+let h=Math.floor(t/3600)
+let m=Math.floor((t%3600)/60)
+let s=t%60
+
+let str =
+String(h).padStart(2,'0') +
+String(m).padStart(2,'0') +
+String(s).padStart(2,'0')
+
+for(let i=0;i<6;i++){
+
+let el=document.getElementById("d"+i)
+
+if(el.innerText!==str[i]){
+
+el.classList.remove("flip")
+void el.offsetWidth
+el.classList.add("flip")
+
+el.innerText=str[i]
+
+}
+
+}
+
+}
+
+function start(){
+
+clearInterval(timer)
+
+let input=document.getElementById("timeInput").value
+let parts=input.split(":")
+
+if(parts.length!==3){
+alert("请输入 时:分:秒")
+return
+}
+
+let seconds =
+parseInt(parts[0])*3600 +
+parseInt(parts[1])*60 +
+parseInt(parts[2])
+
+endTime = Date.now() + seconds*1000
+
+timer=setInterval(()=>{
+
+let remain = Math.floor((endTime - Date.now())/1000)
+
+if(remain<=0){
+
+clearInterval(timer)
+
+updateDisplay(0)
+
+for(let i=0;i<6;i++){
+document.getElementById("d"+i).classList.add("red")
+}
+
+return
+}
+
+updateDisplay(remain)
+
+},200)
+
+}
+
+function reset(){
+
+clearInterval(timer)
+
+for(let i=0;i<6;i++){
+document.getElementById("d"+i).classList.remove("red")
+}
+
+updateDisplay(0)
+
+}
+
+updateDisplay(0)
+
+</script>
+
+</body>
+</html>
